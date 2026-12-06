@@ -36,7 +36,7 @@ To facilitate protocol analysis, full-telemetry testing, fault-code simulation, 
 
 The emulator spawns a local Wi-Fi Access Point (`SSID: Fantic-CAN-Lab`, `http://192.168.4.1` / `http://fantic.local`) providing a mobile-friendly Single Page Application:
 
-*   **Live Cockpit & Simulation Sliders:** Adjust RPM, gear (`N`, `1..6`), coolant temperature, throttle (TPS), engine load, fuel consumption, battery voltage, side stand, and toggle automatic ride simulation.
+*   **Live Cockpit & Simulation Sliders:** Adjust RPM, gear (`N`, `1..6`), coolant temperature, intake air temperature (IAT), manifold pressure (MAP), ignition timing advance, throttle (TPS), engine load, fuel consumption, battery voltage, side stand, turn signals (`L`/`R`/hazard), ABS offroad status, killswitch (ECU power-off), and toggle automatic ride simulation.
 *   **Gateway Heartbeat (`0x6F0`) Monitor:** Displays real-time Online/Offline status (with 1.5 s timeout), alive counter, BLE state (`Connected` / `Ready` / `Disabled`), active Gateway Profile, active flash partition (`factory` / `ota_0` / `ota_1`), and error flags.
 *   **ECU DTC Generator (`0x7A0` → `0x7A8`):**
     *   Injects up to 16 simulated OBD/UDS fault codes (e.g. `P0118`, `P0122`, `P0562`, `U0100`, or custom 24-bit hex codes with configurable ISO 14229 status bytes) via Single-Frame and ISO-TP Multi-Frame `0x59 0x02` responses.
@@ -77,10 +77,13 @@ The emulator acts as an ISO-TP/UDS diagnostic tester toward the e-shock gateway 
 | CAN ID | Profiles | Encoded Signals → BLE DID |
 |:---:|:---:|:---|
 | **`0x130`** | `4, 5, 6` | Engine Load (`0..100 %` → `DID 0x000E`) |
+| **`0x153`** | `4, 5, 6` | ABS Status (`Byte 0 Bit 1`: `0` = ABS Active/OK, `1` = ABS Disabled/Offroad → FaReFlash `DID 0xEE25`) |
+| **`0x200`** | `4, 5, 6` | High-Resolution 12-Bit Throttle Grip (`0..4096` LE in Bytes 0–1, synced with `0x310` TPS) |
 | **`0x260`** | `4, 5, 6` | ECU Speed / Tacho (`DID 0x000B`) & Wakeup ID |
-| **`0x310`** | `1, 4, 5, 6` | Coolant Temp (`DID 0x0011`), Intake Air Temp, RPM (`DID 0x000C`), Side Stand (`DID 0x0009`), Gear (`DID 0x0024`/`0x0025`), Unknown Status Bits (`DID 0x0010`), TPS (`DID 0x0008`), Battery Voltage (`DID 0x0003`) |
+| **`0x310`** | `1, 4, 5, 6` | Coolant Temp (`DID 0x0011`), Intake Air Temp, RPM (`DID 0x000C`), Side Stand (`DID 0x0009`), Gear (`DID 0x0024`/`0x0025`), Auxiliary Status Bits (`DID 0x0010`), TPS (`0..255` → `DID 0x0008`), Battery Voltage (`DID 0x0003`), Switched Rail (`Byte 7 = 0xFC` + ECU silence on Killswitch OFF) |
 | **`0x355` / `0x356`** | `1` | Odometer (`0x355`) and ECU Speed / Tacho (`0x356` → `DID 0x000B`) for XMF/XEF 125 |
-| **`0x500`** | `4, 5, 6` | Primary Gear (`DID 0x0007`), Fuel Counters (`DID 0x000D` & `0x000F`), Unknown Status Bits (`DID 0x000A` & `0x0028`), 20-bit Odometer in `0.125 km` ticks (`DID 0x0027`) |
+| **`0x400`** | `4, 5, 6` | Dashboard Indicators (Active-LOW: Turn Left/Right switch + 510 ms lamp cadence, Hazard, Mode/ABS buttons, Neutral → FaReFlash `DID 0xEE25`) |
+| **`0x500`** | `4, 5, 6` | Primary Gear (`DID 0x0007`), Fuel Counters (`DID 0x000D` & `0x000F`), Auxiliary Status Bits (`DID 0x000A` & `0x0028`), 20-bit Odometer in `0.125 km` ticks (`DID 0x0027`) |
 
 ---
 
@@ -118,7 +121,3 @@ data500[6] = (uint8_t)((odoTicks >> 8) & 0xFF);
 data500[7] = (uint8_t)((odoTicks >> 16) & 0x0F);       // DID 0x0027: Odometer MSB (20-bit)
 sendCanFrame(0x500, 8, data500);
 ```
-
----
-
-> **Further Reading:** [← Back to App README](README.md) · [Protocol & Hardware Reference →](PROTOCOL.md)
