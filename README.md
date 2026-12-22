@@ -3,8 +3,8 @@
 An independent Android companion app for the **e-shock BLE communication module** integrated into modern Fantic motorcycles (Caballero 125/500, XMF/XEF 125). Connects via Bluetooth Low Energy (UDS over BLE) to display live telemetry, record trips, run diagnostics, navigate, and manage maintenance.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/c5cd204d-b940-4c0f-9f43-00c728be4660" width="200">
-  <img src="https://github.com/user-attachments/assets/fa6f2cc1-faac-462e-ab41-a72f1daf6dcd" width="200">
+  <img src="https://github.com/user-attachments/assets/37232971-7975-4077-858f-bafb0931bf9e" width="200">
+  <img src="https://github.com/user-attachments/assets/65652787-b581-4b5b-8038-ce76f760e808" width="200">
 </p>
 
 ## Contents
